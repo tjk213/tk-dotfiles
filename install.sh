@@ -135,17 +135,18 @@ function install-dotfiles()
 
     # Link secondary dotfiles
 
-    ln -rfs ${THIS_DIR}/core/tk.inputrc        ${HOME}/.inputrc           # Core
-    ln -rfs ${THIS_DIR}/editor/tk.emacs        ${HOME}/.emacs             # Editor
-    ln -rfs ${THIS_DIR}/editor/tk.emacs.d      ${HOME}/.emacs.d
-    ln -rfs ${THIS_DIR}/editor/tk.editorconfig ${HOME}/.editorconfig
-    ln -rfs ${THIS_DIR}/stat/${HTOP_CONFIG}    ${HTOP_RC_PATH}            # Stat
-    ln -rfs ${THIS_DIR}/term/tk.tmux.conf      ${HOME}/.tmux.conf         # Term
-    ln -rfs ${THIS_DIR}/term/ssh.conf          ${HOME}/.ssh/config
-    ln -rfs ${THIS_DIR}/toolchain/tk.gdbinit   ${HOME}/.gdbinit           # Toolchain
-    ln -rfs ${THIS_DIR}/vcs/tk.gitignore       ${HOME}/.gitignore         # VCS
-    ln -rfs ${THIS_DIR}/vcs/tk.gitconfig       ${HOME}/.gitconfig
-    ln -rfs ${THIS_DIR}/vcs/modular.gitconfig  ${HOME}/.modular.gitconfig # Note dot
+    ln -rfs ${THIS_DIR}/agents/claude/settings.json  ${HOME}/.claude/settings.json # Agents
+    ln -rfs ${THIS_DIR}/core/tk.inputrc              ${HOME}/.inputrc              # Core
+    ln -rfs ${THIS_DIR}/editor/tk.emacs              ${HOME}/.emacs                # Editor
+    ln -rfs ${THIS_DIR}/editor/tk.emacs.d            ${HOME}/.emacs.d
+    ln -rfs ${THIS_DIR}/editor/tk.editorconfig       ${HOME}/.editorconfig
+    ln -rfs ${THIS_DIR}/stat/${HTOP_CONFIG}          ${HTOP_RC_PATH}               # Stat
+    ln -rfs ${THIS_DIR}/term/tk.tmux.conf            ${HOME}/.tmux.conf            # Term
+    ln -rfs ${THIS_DIR}/term/ssh.conf                ${HOME}/.ssh/config
+    ln -rfs ${THIS_DIR}/toolchain/tk.gdbinit         ${HOME}/.gdbinit              # Toolchain
+    ln -rfs ${THIS_DIR}/vcs/tk.gitignore             ${HOME}/.gitignore            # VCS
+    ln -rfs ${THIS_DIR}/vcs/tk.gitconfig             ${HOME}/.gitconfig
+    ln -rfs ${THIS_DIR}/vcs/modular.gitconfig        ${HOME}/.modular.gitconfig    # Note dot
 
     # Source top-level dotfiles
     install-top
