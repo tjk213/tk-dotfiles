@@ -115,3 +115,40 @@ dcodex()
   # Launch
   docker run "${args[@]}" codex "$@"
 }
+
+export GROK_AUTH_PATH=$TKD/agents/grok/auth/auth.json
+
+dgrok() {
+  local USER_SETTINGS=(
+    # host config.toml goes in as the lowest-priority layer, so anything saved
+    # with /settings in the container's own config.toml still wins
+    "$HOME/.grok/config.toml:/etc/grok/managed_config.toml"
+    "$HOME/.grok/AGENTS.md:/home/dev/.grok/AGENTS.md"
+    "$HOME/.grok/rules:/home/dev/.grok/rules"
+    "$HOME/.grok/skills:/home/dev/.grok/skills"
+    "$HOME/.grok/commands:/home/dev/.grok/commands"
+    "$HOME/.grok/agents:/home/dev/.grok/agents"
+    "$HOME/.grok/hooks:/home/dev/.grok/hooks"
+  )
+  # Create an unmounted volume named grok-config-XYZ that's tailored to PWD
+  # This means that the only history, sessions, contexts or settings of any
+  # kind that are shared across directories are those that are explicitly mounted
+  # here. And for those we can control which are read-write and which are
+  # read-only.
+  #
+  # NOTE: Multiple sessions within the same directory still share everything.
+  local vol="grok-config-$(printf %s "$PWD" | sha256sum | cut -c1-12)"
+  local args=( -it --rm -v "$PWD":"$PWD" --workdir "$PWD" -v "${vol}":/home/dev/.grok )
+
+  # Mount every user-settings file that exists as read-only inside the container.
+  for x in "${USER_SETTINGS[@]}"; do
+    if [[ -e "${x%%:*}" ]]; then args+=(-v "$x:ro"); fi
+  done
+
+  # Mount auth dir read-write and point GROK_AUTH_PATH to it
+  args+=(-v "$TKD/agents/grok/auth":/home/dev/.grok-auth)
+  args+=(-e GROK_AUTH_PATH=/home/dev/.grok-auth/auth.json)
+
+  # Launch
+  docker run "${args[@]}" grok "$@"
+}
