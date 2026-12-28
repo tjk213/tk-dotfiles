@@ -43,6 +43,7 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 fi
 
 PATH=$HOME/.local/bin/:$PATH # Claude installation dir
+PATH=$HOME/.cargo/bin:$PATH
 
 ##
 ## Security Checks
