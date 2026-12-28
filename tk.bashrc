@@ -19,6 +19,7 @@
 
 export TKD=$(dirname -- "${BASH_SOURCE[0]}")
 
+source ${TKD}/agents/agents.sh
 source ${TKD}/core/coreutils.sh
 source ${TKD}/core/history.sh
 source ${TKD}/core/ps.sh

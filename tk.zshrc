@@ -19,6 +19,7 @@
 
 export TKD="${0:A:h}"
 
+source ${TKD}/agents/agents.sh
 source ${TKD}/core/coreutils.sh
 source ${TKD}/core/history.sh
 source ${TKD}/core/ps.sh
