@@ -77,3 +77,41 @@ dclaude() {
   # Launch
   docker run "${args[@]}" claude-code "$@"
 }
+
+dcodex()
+{
+  # host_path:container_path
+  local USER_SETTINGS=(
+    # Mapping our user config.toml directly to container's user config fails because codex needs write access
+    # Solution: remap from user dir to /etc/: this still conveys any settings in the user-level config, let's
+    # them be overridden by project-local configs, and also leaves the user config alone for codex to overwrite.
+    "$HOME/.codex/config.toml:/etc/codex/config.toml"
+    "$HOME/.codex/AGENTS.md:/home/dev/.codex/AGENTS.md"
+    "$HOME/.codex/hooks.json:/home/dev/.codex/hooks.json"
+    "$HOME/.codex/rules:/home/dev/.codex/rules"
+    # Mapping our user skills directly to .codex/skills fails because codex needs write access to .codex/skills/.system.
+    # Solution: remap from our user dir to .agents/skills. Codex also imports from this dir, and doesn't need write
+    # access in this case.
+    "$HOME/.codex/skills:/home/dev/.agents/skills"
+  )
+  # Create an unmounted volume named codex-config-XYZ that's tailored to PWD
+  # This means that the only history, sessions, contexts or settings of any
+  # kind that are shared across directories are those that are explicitly mounted
+  # here. And for those we can control which are read-write and which are
+  # read-only.
+  #
+  # NOTE: Multiple sessions within the same directory still share everything.
+  local vol="codex-config-$(printf %s "$PWD" | sha256sum | cut -c1-12)"
+  local args=( -it --rm -v "$PWD":"$PWD" --workdir "$PWD" -v "${vol}":/home/dev/.codex )
+
+  # Mount every user-settings file that exists as read-only inside the container.
+  for x in "${USER_SETTINGS[@]}"; do
+    if [[ -e "${x%%:*}" ]]; then args+=(-v "$x:ro"); fi
+  done
+
+  # Mount auth dir read-write
+  args+=(-v "$TKD/agents/codex/auth":/home/dev/.codex-auth)
+
+  # Launch
+  docker run "${args[@]}" codex "$@"
+}

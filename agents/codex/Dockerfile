@@ -32,5 +32,11 @@ ARG GID=1000
 RUN groupadd -g $GID dev && useradd -m -u $UID -g $GID -s /bin/bash dev
 USER dev
 
+# Redirect auth files to separate directory, which will be mounted
+# read-write in the container run command.
+RUN mkdir -p ~/.codex ~/.codex-auth \
+    && ln -s /home/dev/.codex-auth/auth.json ~/.codex/auth.json \
+    && ln -s /home/dev/.codex-auth/auth.lock ~/.codex/auth.lock
+
 WORKDIR /workspace
 ENTRYPOINT ["codex"]
