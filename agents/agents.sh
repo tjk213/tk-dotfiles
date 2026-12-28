@@ -152,3 +152,38 @@ dgrok() {
   # Launch
   docker run "${args[@]}" grok "$@"
 }
+
+dmcode()
+{
+  local USER_SETTINGS=(
+    # mcode changes config.yaml when it starts and whenever a setting is saved,
+    # so it can't be mounted read-only in place; it's copied in at launch instead
+    "$HOME/.minimax/config.yaml:/etc/mcode/config.yaml"
+    "$HOME/.minimax/AGENTS.md:/home/dev/.minimax/AGENTS.md"
+    "$HOME/.minimax/skills:/home/dev/.minimax/skills"
+    "$HOME/.minimax/hooks.json:/home/dev/.minimax/hooks.json"
+    "$HOME/.minimax/mcp.json:/home/dev/.minimax/mcp.json"
+  )
+  # Create an unmounted volume named mcode-config-XYZ that's tailored to PWD
+  # This means that the only history, sessions, contexts or settings of any
+  # kind that are shared across directories are those that are explicitly mounted
+  # here. And for those we can control which are read-write and which are
+  # read-only.
+  #
+  # NOTE: Multiple sessions within the same directory still share everything.
+  local vol="mcode-config-$(printf %s "$PWD" | sha256sum | cut -c1-12)"
+  local args=( -it --rm -v "$PWD":"$PWD" --workdir "$PWD" -v "${vol}":/home/dev/.minimax )
+
+  # Mount every user-settings file that exists as read-only inside the container.
+  for x in "${USER_SETTINGS[@]}"; do
+    if [[ -e "${x%%:*}" ]]; then args+=(-v "$x:ro"); fi
+  done
+
+  # Mount auth dir read-write
+  args+=(-v "$TKD/agents/mcode/auth":/home/dev/.minimax/auth)
+
+  # Copy the host config.yaml over the container's own copy, then start mcode
+  args+=(--entrypoint sh)
+  local start='[ -f /etc/mcode/config.yaml ] && cp -f /etc/mcode/config.yaml ~/.minimax/config.yaml; exec mcode "$@"'
+  docker run "${args[@]}" mcode -c "$start" mcode "$@"
+}

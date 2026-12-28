@@ -26,3 +26,10 @@ agents/grok/auth/auth.lock
 agents/grok/auth/auth.json.lock
 agents/grok/auth/auth.json.commit.lock
 
+agents/mcode/auth/auth.json
+agents/mcode/auth/auth.lock
+agents/mcode/auth/auth.json.lock
+agents/mcode/auth/prod/en/mcode-public/auth.json
+agents/mcode/auth/prod/en/mcode-public/auth.lock
+agents/mcode/auth/prod/en/mcode-public/auth-state.json
+
