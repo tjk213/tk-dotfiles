@@ -1,0 +1,50 @@
+####################################################################################
+##               ,:                                                         ,:    ##
+##             ,' |                                                       ,' |    ##
+##            /   :                                                      /   :    ##
+##         --'   /       :::::::::::   :::::::::::   :::    :::       --'   /     ##
+##         \/ />/           :+:            :+:       :+:   :+:        \/ />/      ##
+##         / /_\           +:+            +:+       +:+  +:+          / /_\       ##
+##      __/   /           +#+            +#+       +#++:++         __/   /        ##
+##      )'-. /           +#+            +#+       +#+  +#+         )'-. /         ##
+##      ./  :\          #+#        #+# #+#       #+#   #+#         ./  :\         ##
+##       /.' '         ###         #####        ###    ###          /.' '         ##
+##     '/'                                                        '/'             ##
+##     +                                                          +               ##
+##    '                                                          '                ##
+####################################################################################
+##            Copyright © 2026 Tyler J. Kenney. All rights reserved.              ##
+####################################################################################
+####################################################################################
+
+dataContribution:
+  enabled: false
+
+# This disables the following:
+#  - usage & telemetry
+#  - failure reports
+#  - automatic harness updates
+#  - automatic model list updates
+#
+#  There is no switch available, currenlty, that disables only telemetry. We can
+#  deal with manual harness & model updates though, so this is fine.
+offline: true
+
+# Allow up to 10 concurrent subagents per session (current default is 4).
+# Note: this is added for the GOFS project. For other harnesses, we use
+# project-local settings to bump this & other limits. But currently mcode does not
+# support project-local settings.
+subagent:
+  maxConcurrentPerSession: 10
+
+# FIXME: Move this to alias or cli command once that's supported
+#
+# Currently, we only have 2 options:
+#  - set bypass permissions here, in the YAML
+#  - set bypass permissions manually, every session
+#
+# For now, we assume that we'll always be launching mcode via docker, and will
+# therefore always want bypass permissions and doing so is safe, so we set it here.
+# But claude & codex support setting this on the CLI, which is much better, then
+# we can set it if & only if we know that we're launching via docker.
+permissionMode: bypassPermissions

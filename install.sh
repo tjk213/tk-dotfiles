@@ -137,6 +137,7 @@ function install-dotfiles()
 
     ln -rfs ${THIS_DIR}/agents/claude/settings.json  ${HOME}/.claude/settings.json # Agents
     ln -rfs ${THIS_DIR}/agents/codex/config.toml     ${HOME}/.codex/config.toml
+    ln -rfs ${THIS_DIR}/agents/mcode/config.yaml     ${HOME}/.minimax/config.yaml
     ln -rfs ${THIS_DIR}/core/tk.inputrc              ${HOME}/.inputrc              # Core
     ln -rfs ${THIS_DIR}/editor/tk.emacs              ${HOME}/.emacs                # Editor
     ln -rfs ${THIS_DIR}/editor/tk.emacs.d            ${HOME}/.emacs.d
