@@ -32,5 +32,8 @@ ARG GID=1000
 RUN groupadd -g $GID dev && useradd -m -u $UID -g $GID -s /bin/bash dev
 USER dev
 
+# Make grok config dir
+RUN mkdir -p /home/dev/.grok
+
 WORKDIR /workspace
 ENTRYPOINT ["grok"]
