@@ -124,16 +124,23 @@ function tmux-config-chipchat()
 
 function get-num-gpus()
 {
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-	NUM_GPUS=1
-    elif [[ -x "$(command -v amd-smi)" ]]; then
-	# amd-smi includes a header row, so subtract 1
-	# NB: current version seems to also include a blank line at the end, but only
-	# in interactive shells. so we can ignore that here.
-	NUM_GPUS=$(($(rocm-smi | wc -l)-9))
-    else
-	NUM_GPUS=$(nvidia-smi --list-gpus | wc -l)
-    fi
+    #if [[ "$OSTYPE" == "darwin"* ]]; then
+    #	NUM_GPUS=1
+    #elif [[ -x "$(command -v amd-smi)" ]]; then
+    #	# amd-smi includes a header row, so subtract 1
+    #	# NB: current version seems to also include a blank line at the end, but only
+    #	# in interactive shells. so we can ignore that here.
+    #	NUM_GPUS=$(($(rocm-smi | wc -l)-9))
+    #else
+    #	NUM_GPUS=$(nvidia-smi --list-gpus | wc -l)
+    #fi
+    ## Currently, i'm not able to install nvidia-smi. Instead of dealing with nvidia
+    ## source nonsense, let's just hardcode to 1 GPU for now.
+    ## NOTE: we do also have the AMD integrated GPU. It would be awesome if we could
+    ## one day run mojo on this to see how our projects perform on lower-cost hardware,
+    ## but at this time I don't think mojo supports it, so we don't need to worry
+    ## about monitoring it.
+    NUM_GPUS=1
     echo ${NUM_GPUS}
 }
 

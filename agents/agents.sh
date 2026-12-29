@@ -65,8 +65,8 @@ dclaude() {
   )
   # Mount every user-settings file that exists as read-only inside the container.
   for x in "${USER_SETTINGS[@]}"; do
-      if [[ -e "$HOME/.claude/$x" ]]; then
-	  args+=(-v "$HOME/.claude/$x:/home/dev/.claude/$x:ro")
+      if [[ -e "$HOME/.claude/${x}" ]]; then
+	  args+=(-v "$HOME/.claude/${x}:/home/dev/.claude/${x}:ro")
       fi
   done
 
@@ -106,7 +106,7 @@ dcodex()
 
   # Mount every user-settings file that exists as read-only inside the container.
   for x in "${USER_SETTINGS[@]}"; do
-    if [[ -e "${x%%:*}" ]]; then args+=(-v "$x:ro"); fi
+    if [[ -e "${x%%:*}" ]]; then args+=(-v "${x}:ro"); fi
   done
 
   # Mount auth dir read-write
@@ -142,7 +142,7 @@ dgrok() {
 
   # Mount every user-settings file that exists as read-only inside the container.
   for x in "${USER_SETTINGS[@]}"; do
-    if [[ -e "${x%%:*}" ]]; then args+=(-v "$x:ro"); fi
+    if [[ -e "${x%%:*}" ]]; then args+=(-v "${x}:ro"); fi
   done
 
   # Mount auth dir read-write and point GROK_AUTH_PATH to it
@@ -176,7 +176,7 @@ dmcode()
 
   # Mount every user-settings file that exists as read-only inside the container.
   for x in "${USER_SETTINGS[@]}"; do
-    if [[ -e "${x%%:*}" ]]; then args+=(-v "$x:ro"); fi
+    if [[ -e "${x%%:*}" ]]; then args+=(-v "${x}:ro"); fi
   done
 
   # Mount auth dir read-write
