@@ -132,6 +132,10 @@ function install-dotfiles()
 
     # Setup subdirs
     mkdir -p $(dirname ${HTOP_RC_PATH})
+    mkdir -p $HOME/.claude
+    mkdir -p $HOME/.codex
+    mkdir -p $HOME/.grok
+    mkdir -p $HOME/.minimax
 
     # Link secondary dotfiles
 
