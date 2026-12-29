@@ -36,16 +36,19 @@ alias dmcode-build='dbuild-fresh -t mcode "${TKD}/agents/mcode"'
 ## Agent container run commands
 ##
 
-dclaude() {
+dclaude()
+{
   local USER_SETTINGS=(
-    CLAUDE.md
-    settings.json
-    keybindings.json
-    skills
-    agents
-    commands
-    rules
-    output-styles
+    "$HOME/.claude/CLAUDE.md:/home/dev/.claude/CLAUDE.md"
+    # Claude saves settings.json when you change things like the effort level,
+    # so it can't be mounted read-only in place; it's copied in at launch instead
+    "$HOME/.claude/settings.json:/etc/claude-host/settings.json"
+    "$HOME/.claude/keybindings.json:/home/dev/.claude/keybindings.json"
+    "$HOME/.claude/skills:/home/dev/.claude/skills"
+    "$HOME/.claude/agents:/home/dev/.claude/agents"
+    "$HOME/.claude/commands:/home/dev/.claude/commands"
+    "$HOME/.claude/rules:/home/dev/.claude/rules"
+    "$HOME/.claude/output-styles:/home/dev/.claude/output-styles"
   )
 
   # Create an unmounted volume named claude-config-XYZ that's tailored to PWD
@@ -64,18 +67,23 @@ dclaude() {
     -v "${vol}":/home/dev/.claude
   )
   # Mount every user-settings file that exists as read-only inside the container.
+  local x
   for x in "${USER_SETTINGS[@]}"; do
-      if [[ -e "$HOME/.claude/${x}" ]]; then
-	  args+=(-v "$HOME/.claude/${x}:/home/dev/.claude/${x}:ro")
-      fi
+    if [[ -e "${x%%:*}" ]]; then
+      args+=(-v "${x}:ro")
+    fi
   done
 
   # Mount credentials.json read-write
   touch "$HOME/.claude/.credentials.json"
   args+=(-v "$HOME/.claude/.credentials.json:/home/dev/.claude/.credentials.json")
 
-  # Launch
-  docker run "${args[@]}" claude-code "$@"
+  # Launch: copy the host settings.json over the container's own copy, then run
+  # claude (or bash, with --shell)
+  local start='[ -f /etc/claude-host/settings.json ] && cp -f /etc/claude-host/settings.json ~/.claude/settings.json; exec "$@"'
+  local cmd=(claude "$@")
+  if [[ "$1" == "--shell" ]]; then cmd=(bash); fi
+  docker run "${args[@]}" --entrypoint sh claude-code -c "$start" sh "${cmd[@]}"
 }
 
 dcodex()
